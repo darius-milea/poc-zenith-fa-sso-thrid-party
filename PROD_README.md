@@ -3,11 +3,12 @@
 Production-grade guide for a **third-party vendor web app** integrating with
 **Zenith's FusionAuth** for Single Sign-On (SSO).
 
-This is the hardened counterpart to the PoC `README.md`. The PoC is a **public
-browser client** that stores tokens in `localStorage` — fine for a demo, unsafe for
-production. This document describes the **secure target architecture**: a
-**Backend-for-Frontend (BFF)** with a **confidential OAuth client**, tokens held
-server-side, and only an opaque session cookie in the browser.
+This is the hardened counterpart to the PoC `README.md`. The PoC is a **pure React
+SPA / public OAuth client** (no backend) that runs the whole PKCE flow in the browser
+and stores tokens in `localStorage` — fine for a demo, unsafe for production. This
+document describes the **secure target architecture**: a **Backend-for-Frontend
+(BFF)** with a **confidential OAuth client**, tokens held server-side, and only an
+opaque session cookie in the browser.
 
 > If you only need the demo, use `README.md`. Do **not** ship the PoC as-is.
 
@@ -22,7 +23,7 @@ server-side, and only an opaque session cookie in the browser.
 | Token exchange in browser | `refresh_token` exposed to JS | Token/refresh exchange runs server-side |
 | Browser calls `/oauth2/token` (CORS) | Widens attack surface, needs CORS on IdP | Server-to-server call; no browser CORS to the IdP |
 | `ngrok` tunnel | Not durable, shared trust, interstitial | Owned domain, TLS, WAF/CDN |
-| Runtime config panel + `localStorage` overrides | Config tampering | Config from server env/secrets manager only |
+| Config baked into the JS bundle (`VITE_*`, public) | Anything shipped to the browser is readable | Config from server env/secrets manager; secrets never in the bundle |
 
 **Core principle:** the browser gets a **first-party, HttpOnly, Secure, SameSite
 session cookie**. It never sees `access_token`, `id_token`, or `refresh_token`.

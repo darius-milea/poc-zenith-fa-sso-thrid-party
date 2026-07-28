@@ -182,10 +182,14 @@ short so a terminated SSO session cannot be extended.
 
 ### 3.4 What this PoC (public SPA) actually does
 
-The PoC in this repo is a public SPA. Its logout (`js/auth.js` → `AUTH.logout()`)
-simply redirects to `/oauth2/logout` with `client_id` + `post_logout_redirect_uri`,
-and clears tokens from `localStorage`. Because it has no backend, it relies on
-front-channel logout (§3.2) and short token lifetimes — not on webhooks.
+The PoC in this repo is a pure React SPA with no backend. Its logout
+(`web/src/App.jsx` → `doLogout()`, using `web/src/oauth.js` → `logoutUrl()`) clears
+tokens from `localStorage`, then redirects the browser to `/oauth2/logout` with
+`client_id` + `post_logout_redirect_uri`. Because it has no backend, it relies on
+front-channel logout (§3.2) and short token lifetimes — not on webhooks. The whole
+OAuth flow (PKCE, code exchange, refresh) runs in the browser against the endpoints
+in §4, so the SPA origin must be registered as an **Authorized request origin URL**
+(§2 #2) for CORS.
 
 ---
 
